@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Важный вопрос для тебя ❤️</title>
+    <!-- Подключаем Tailwind CSS для стилизации -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключаем нежный, красивый шрифт Nunito из Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Библиотека canvas-confetti для праздничного салюта в финале -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* Применяем шрифт Nunito ко всей странице */
+        body {
+            font-family: 'Nunito', sans-serif;
+            overflow: hidden; /* Запрещаем прокрутку, чтобы убегающая кнопка не создавала скроллбары */
+            touch-action: manipulation; /* Улучшаем отклик на тач-устройствах */
+            user-select: none; /* Запрещаем случайное выделение текста при быстрых кликах */
+            -webkit-user-select: none;
+        }
+
+        /* Анимация плавающего сердца / милого персонажа */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(3deg); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Плавное пульсирующее свечение для кнопки "Да" */
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 10px 25px -5px rgba(244, 63, 94, 0.5), 0 0 0 0 rgba(244, 63, 94, 0.4); }
+            50% { box-shadow: 0 15px 30px -5px rgba(244, 63, 94, 0.7), 0 0 0 10px rgba(244, 63, 94, 0); }
+        }
+        .btn-yes-glow {
+            animation: pulse-glow 2s infinite;
+        }
+
+        /* Плавающие фоновые сердечки */
+        .bg-heart {
+            position: fixed;
+            bottom: -10vh;
+            pointer-events: none;
+            z-index: 0;
+            animation: rise linear infinite;
+            opacity: 0.4;
+        }
+
+        @keyframes rise {
+            0% {
+                transform: translateY(0) scale(0.8) rotate(0deg);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.45;
+            }
+            80% {
+                opacity: 0.45;
+            }
+            100% {
+                transform: translateY(-115vh) scale(1.2) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Плавное появление элементов */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.85) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop-in {
+            animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Анимация убегающей кнопки */
+        #no-btn {
+            transition: left 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        top 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                        transform 0.2s ease,
+                        background-color 0.2s ease;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-rose-100 via-pink-50 to-red-100 min-h-screen w-screen flex items-center justify-center relative">
+
+    <!-- Контейнер для фоновых летающих сердечек -->
+    <div id="hearts-bg" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- Незаметная кнопка настроек в правом верхнем углу -->
+    <button id="settings-toggle-btn" 
+            title="Настроить текст сюрприза"
+            class="fixed top-4 right-4 z-50 p-2.5 rounded-full bg-white/60 hover:bg-white text-rose-400 hover:text-rose-600 shadow-sm backdrop-blur-sm transition-all duration-200 opacity-50 hover:opacity-100">
+        <!-- Иконка шестеренки (SVG) -->
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+    </button>
+
+    <!-- ЭКРАН 1: Главный вопрос с убегающей кнопкой -->
+    <main id="question-screen" class="relative z-10 w-full max-w-md mx-4 p-6 sm:p-8 bg-white/85 backdrop-blur-md rounded-3xl shadow-2xl border border-white/80 text-center animate-pop-in">
+        
+        <!-- Милый анимированный SVG-персонаж (котик с сердечком) -->
+        <div class="w-32 h-32 mx-auto mb-5 animate-float flex items-center justify-center">
+            <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-md">
+                <!-- Ушки котика -->
+                <path d="M45 75 L35 25 L80 50 Z" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="6" stroke-linejoin="round"/>
+                <path d="M155 75 L165 25 L120 50 Z" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="6" stroke-linejoin="round"/>
+                <path d="M48 68 L42 36 L72 52 Z" fill="#FECDD3"/>
+                <path d="M152 68 L158 36 L128 52 Z" fill="#FECDD3"/>
+                <!-- Голова котика -->
+                <ellipse cx="100" cy="105" rx="68" ry="58" fill="#FFFFFF" stroke="#FDA4AF" stroke-width="6"/>
+                <!-- Глазки -->
+                <circle cx="75" cy="95" r="7" fill="#334155"/>
+                <circle cx="77" cy="92" r="2.5" fill="#FFFFFF"/>
+                <circle cx="125" cy="95" r="7" fill="#334155"/>
+                <circle cx="127" cy="92" r="2.5" fill="#FFFFFF"/>
+                <!-- Румянец -->
+                <ellipse cx="58" cy="110" rx="10" ry="6" fill="#FDA4AF" opacity="0.6"/>
+                <ellipse cx="142" cy="110" rx="10" ry="6" fill="#FDA4AF" opacity="0.6"/>
+                <!-- Носик и ротик -->
+                <path d="M95 108 Q100 113 105 108" fill="none" stroke="#F43F5E" stroke-width="4" stroke-linecap="round"/>
+                <path d="M88 116 Q94 122 100 115 Q106 122 112 116" fill="none" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/>
+                <!-- Большое сердечко в лапках -->
+                <path d="M100 175 C100 175 62 148 62 128 C62 116 72 108 83 108 C91 108 97 113 100 119 C103 113 109 108 117 108 C128 108 138 116 138 128 C138 148 100 175 100 175 Z" fill="#F43F5E" stroke="#FFFFFF" stroke-width="3"/>
+                <!-- Блик на сердечке -->
+                <path d="M74 122 C74 118 78 115 82 115" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+            </svg>
+        </div>
+
+        <!-- Подзаголовок / обращение -->
+        <p id="display-subtitle" class="text-rose-400 font-bold text-sm sm:text-base uppercase tracking-wider mb-1">
+            У меня есть один очень важный вопрос...
+        </p>
+
+        <!-- Главный вопрос -->
+        <h1 id="display-question" class="text-2xl sm:text-3xl font-extrabold text-slate-800 leading-tight mb-8">
+            Ты пойдешь со мной на самое лучшее свидание? 🥰
+        </h1>
+
+        <!-- Контейнер для кнопок -->
+        <div id="buttons-container" class="flex flex-wrap items-center justify-center gap-4 min-h-[64px] relative">
+            <!-- Кнопка ДА -->
+            <button id="yes-btn" 
+                    class="btn-yes-glow bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-extrabold text-lg sm:text-xl px-8 py-3.5 rounded-2xl shadow-lg transition-all duration-300 transform hover:scale-105 active:scale-95 cursor-pointer z-20">
+                Да! ❤️
+            </button>
+
+            <!-- Кнопка НЕТ (будет выпрыгивать в body при первой попытке наведения/клика) -->
+            <button id="no-btn" 
+                    class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-base sm:text-lg px-6 py-3.5 rounded-2xl border border-slate-200 shadow-sm cursor-pointer z-30 whitespace-nowrap">
+                Нет
+            </button>
+        </div>
+
+        <!-- Счетчик попыток (появляется, когда кнопка начинает убегать) -->
+        <p id="attempt-hint" class="text-xs text-rose-400/80 font-semibold mt-6 h-4 transition-opacity duration-300 opacity-0">
+            Кажется, кнопка «Нет» сломалась 😉
+        </p>
+    </main>
+
+    <!-- ЭКРАН 2: Праздничный финал после нажатия на "Да" -->
+    <section id="success-screen" class="hidden relative z-10 w-full max-w-md mx-4 p-6 sm:p-8 bg-white/90 backdrop-blur-md rounded-3xl shadow-2xl border border-rose-100 text-center animate-pop-in">
+        
+        <!-- Радостный стикер-сердце -->
+        <div class="w-28 h-28 mx-auto mb-4 animate-bounce flex items-center justify-center">
+            <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-lg">
+                <defs>
+                    <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FB7185" />
+                        <stop offset="100%" stop-color="#E11D48" />
+                    </linearGradient>
+                </defs>
+                <path d="M100 180 C100 180 20 125 20 70 C20 40 45 20 70 20 C86 20 96 30 100 40 C104 30 114 20 130 20 C155 20 180 40 180 70 C180 125 100 180 100 180 Z" fill="url(#heartGrad)"/>
+                <!-- Счастливые глазки -->
+                <path d="M62 82 Q72 70 82 82" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+                <path d="M118 82 Q128 70 138 82" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+                <!-- Улыбка -->
+                <path d="M85 102 Q100 118 115 102" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+                <!-- Искорки вокруг -->
+                <circle cx="35" cy="30" r="4" fill="#FBBF24"/>
+                <circle cx="168" cy="35" r="5" fill="#FBBF24"/>
+                <circle cx="100" cy="10" r="3.5" fill="#F43F5E"/>
+            </svg>
+        </div>
+
+        <h2 id="display-success-title" class="text-2xl sm:text-3xl font-black text-rose-600 mb-3">
+            Урааа! Я так и знал! 💖
+        </h2>
+
+        <p id="display-success-message" class="text-slate-600 text-base sm:text-lg font-medium leading-relaxed mb-6">
+            Ты сделала меня самым счастливым человеком! Готовься к самому теплому вечеру, вкусняшкам и бесконечным обнимашкам ✨
+        </p>
+
+        <!-- Романтический купон / билет -->
+        <div class="relative bg-gradient-to-r from-rose-50 to-pink-50 border-2 border-dashed border-rose-300 rounded-2xl p-5 mb-6 shadow-inner">
+            <!-- Вырезы по бокам как у настоящего билета -->
+            <div class="w-5 h-5 bg-white rounded-full absolute -left-3 top-1/2 -translate-y-1/2 border-r border-rose-300"></div>
+            <div class="w-5 h-5 bg-white rounded-full absolute -right-3 top-1/2 -translate-y-1/2 border-l border-rose-300"></div>
+
+            <span class="inline-block bg-rose-500 text-white text-xs font-extrabold uppercase tracking-widest px-3 py-1 rounded-full mb-2">
+                Официальный купон
+            </span>
+            <h3 id="display-coupon-title" class="text-lg sm:text-xl font-extrabold text-slate-800 mb-1">
+                🎟️ Свидание мечты + 1000 обнимашек
+            </h3>
+            <p id="display-coupon-sub" class="text-xs sm:text-sm text-rose-500 font-semibold">
+                Действителен в любое время • Обмену и возврату не подлежит ❤️
+            </p>
+        </div>
+
+        <!-- Кнопка повторить салют -->
+        <button id="more-confetti-btn" 
+                class="w-full bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 px-6 rounded-2xl shadow-md transition-all transform hover:scale-[1.02] active:scale-95 cursor-pointer">
+            Запустить еще салют! 🎉
+        </button>
+    </section>
+
+    <!-- МОДАЛЬНОЕ ОКНО НАСТРОЕК (для парня, чтобы легко изменить текст) -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-rose-100 max-h-[90vh] overflow-y-auto animate-pop-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-extrabold text-slate-800">⚙️ Настройка открытки</h3>
+                <button id="close-settings-btn" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-500 mb-4">
+                Измени тексты под себя. Настройки сохранятся в браузере, а также ты можешь скопировать готовую ссылку с твоим текстом, чтобы отправить ей!
+            </p>
+
+            <div class="space-y-3 text-left">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Маленький заголовок сверху:</label>
+                    <input type="text" id="input-subtitle" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-rose-400">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Главный вопрос:</label>
+                    <input type="text" id="input-question" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-rose-400">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Заголовок после нажатия «Да»:</label>
+                    <input type="text" id="input-success-title" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-rose-400">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Романтичный текст в финале:</label>
+                    <textarea id="input-success-message" rows="2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-rose-400"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Текст на подарочном купоне:</label>
+                    <input type="text" id="input-coupon-title" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-rose-400">
+                </div>
+            </div>
+
+            <!-- Уведомление о копировании -->
+            <div id="copy-toast" class="hidden mt-3 p-2.5 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-xl text-center border border-emerald-200">
+                ✅ Ссылка с твоим текстом скопирована! Отправляй девушке!
+            </div>
+
+            <div class="mt-5 flex flex-col gap-2">
+                <button id="save-settings-btn" class="w-full bg-rose-500 hover:bg-rose-600 text-white font-bold py-2.5 px-4 rounded-xl shadow transition-colors cursor-pointer">
+                    Применить и сохранить
+                </button>
+                <button id="copy-link-btn" class="w-full bg-pink-100 hover:bg-pink-200 text-rose-700 font-bold py-2.5 px-4 rounded-xl transition-colors cursor-pointer text-sm">
+                    🔗 Скопировать ссылку с этим текстом
+                </button>
+                <button id="reset-demo-btn" class="w-full text-slate-400 hover:text-slate-600 text-xs font-semibold py-1.5 cursor-pointer">
+                    Сбросить к стандартным текстам
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Конфигурация по умолчанию и забавные фразы для убегающей кнопки
+         */
+        const DEFAULT_CONFIG = {
+            subtitle: "У меня есть один очень важный вопрос...",
+            question: "Ты пойдешь со мной на самое лучшее свидание? 🥰",
+            successTitle: "Урааа! Я так и знал! 💖",
+            successMessage: "Ты сделала меня самым счастливым человеком! Готовься к самому теплому вечеру, вкусняшкам и бесконечным обнимашкам ✨",
+            couponTitle: "🎟️ Свидание мечты + 1000 обнимашек"
+        };
+
+        // Список забавных фраз, которые меняются при каждой попытке нажать «Нет»
+        const RUNAWAY_PHRASES = [
+            "Точно нет? 🤨",
+            "Подумай еще! 🥺",
+            "Не поймаешь! 😜",
+            "Ой, мимо! 💨",
+            "Ну пожааалуйста! 🙏",
+            "Ошибка 404: отказ не найден 🤖",
+            "Кнопка «Да» вон там 👉",
+            "Даже не пытайся 😎",
+            "А если за шоколадку? 🍫",
+            "Я слишком быстрая! ⚡",
+            "Сердечко разобьешь 💔",
+            "Ну нажми уже «Да»! ❤️",
+            "Упс, промахнулась! 🙈",
+            "Неа, не выйдет! 🌸"
+        ];
+
+        // Состояние приложения
+        let config = { ...DEFAULT_CONFIG };
+        let escapeCount = 0;
+        let yesScale = 1;
+        let isDetached = false; // Флаг: вынесена ли кнопка «Нет» на свободный полет по экрану
+        let lastPhraseIndex = -1;
+
+        // DOM-элементы
+        const questionScreen = document.getElementById('question-screen');
+        const successScreen = document.getElementById('success-screen');
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const attemptHint = document.getElementById('attempt-hint');
+        const moreConfettiBtn = document.getElementById('more-confetti-btn');
+
+        // Элементы настроек
+        const settingsToggleBtn = document.getElementById('settings-toggle-btn');
+        const settingsModal = document.getElementById('settings-modal');
+        const closeSettingsBtn = document.getElementById('close-settings-btn');
+        const saveSettingsBtn = document.getElementById('save-settings-btn');
+        const copyLinkBtn = document.getElementById('copy-link-btn');
+        const resetDemoBtn = document.getElementById('reset-demo-btn');
+        const copyToast = document.getElementById('copy-toast');
+
+        /**
+         * Инициализация фоновых плавающих сердечек
+         */
+        function createFloatingHearts() {
+            const container = document.getElementById('hearts-bg');
+            const heartSymbols = ['❤️', '💖', '💕', '💗', '🌸', '✨'];
+            const count = 18;
+
+            for (let i = 0; i < count; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'bg-heart';
+                heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+                
+                // Случайные параметры позиции, размера и скорости
+                const left = Math.random() * 100;
+                const size = 14 + Math.random() * 22;
+                const duration = 8 + Math.random() * 12;
+                const delay = Math.random() * 10;
+
+                heart.style.left = `${left}vw`;
+                heart.style.fontSize = `${size}px`;
+                heart.style.animationDuration = `${duration}s`;
+                heart.style.animationDelay = `-${delay}s`;
+
+                container.appendChild(heart);
+            }
+        }
+
+        /**
+         * Загрузка текстов из URL-параметров (если парень отправил кастомную ссылку)
+         * или из localStorage
+         */
+        function loadConfig() {
+            const params = new URLSearchParams(window.location.search);
+            const hasUrlParams = params.has('q') || params.has('st') || params.has('sm');
+
+            if (hasUrlParams) {
+                config.subtitle = params.get('sub') || DEFAULT_CONFIG.subtitle;
+                config.question = params.get('q') || DEFAULT_CONFIG.question;
+                config.successTitle = params.get('st') || DEFAULT_CONFIG.successTitle;
+                config.successMessage = params.get('sm') || DEFAULT_CONFIG.successMessage;
+                config.couponTitle = params.get('cp') || DEFAULT_CONFIG.couponTitle;
+            } else {
+                try {
+                    const saved = localStorage.getItem('love_button_config');
+                    if (saved) {
+                        config = { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
+                    }
+                } catch (e) {
+                    console.warn('Не удалось прочитать localStorage', e);
+                }
+            }
+            applyConfigToUI();
+        }
+
+        /**
+         * Применение текущей конфигурации к текстам на странице
+         */
+        function applyConfigToUI() {
+            document.getElementById('display-subtitle').textContent = config.subtitle;
+            document.getElementById('display-question').textContent = config.question;
+            document.getElementById('display-success-title').textContent = config.successTitle;
+            document.getElementById('display-success-message').textContent = config.successMessage;
+            document.getElementById('display-coupon-title').textContent = config.couponTitle;
+
+            // Заполняем поля в модальном окне настроек
+            document.getElementById('input-subtitle').value = config.subtitle;
+            document.getElementById('input-question').value = config.question;
+            document.getElementById('input-success-title').value = config.successTitle;
+            document.getElementById('input-success-message').value = config.successMessage;
+            document.getElementById('input-coupon-title').value = config.couponTitle;
+        }
+
+        /**
+         * Главная функция побега кнопки «Нет»
+         */
+        function moveNoButton(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            // При первом побеге переносим кнопку в body с position: fixed,
+            // чтобы она могла свободно летать по всему экрану, не ломая верстку карточки
+            if (!isDetached) {
+                const rect = noBtn.getBoundingClientRect();
+                document.body.appendChild(noBtn);
+                noBtn.style.position = 'fixed';
+                noBtn.style.left = `${rect.left}px`;
+                noBtn.style.top = `${rect.top}px`;
+                noBtn.style.margin = '0';
+                isDetached = true;
+            }
+
+            escapeCount++;
+
+            // 1. Выбираем новую забавную фразу (не повторяя предыдущую)
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * RUNAWAY_PHRASES.length);
+            } while (randomIndex === lastPhraseIndex && RUNAWAY_PHRASES.length > 1);
+            lastPhraseIndex = randomIndex;
+            noBtn.textContent = RUNAWAY_PHRASES[randomIndex];
+
+            // Добавляем легкий розовый оттенок убегающей кнопке
+            noBtn.classList.remove('bg-slate-100', 'text-slate-600');
+            noBtn.classList.add('bg-rose-100', 'text-rose-600', 'border-rose-200', 'shadow-md');
+
+            // 2. Показываем милую подсказку под кнопками
+            if (escapeCount === 1) {
+                attemptHint.style.opacity = '1';
+            } else if (escapeCount === 5) {
+                attemptHint.textContent = 'Она очень упрямая, жми на розовую! 💕';
+            } else if (escapeCount === 10) {
+                attemptHint.textContent = 'Кнопка «Да» уже занимает пол-экрана 😄';
+            }
+
+            // 3. Постепенно увеличиваем кнопку «Да» (с разумным пределом для мобильных экранов)
+            const maxScale = window.innerWidth < 640 ? 1.65 : 2.1;
+            if (yesScale < maxScale) {
+                yesScale += 0.08;
+                yesBtn.style.transform = `scale(${yesScale.toFixed(2)})`;
+            }
+
+            // 4. Вычисляем безопасные координаты внутри видимого окна браузера
+            // Сначала даем браузеру обновить ширину кнопки после смены текста
+            requestAnimationFrame(() => {
+                const btnRect = noBtn.getBoundingClientRect();
+                const padding = 20; // Отступ от краев экрана
+
+                const maxX = Math.max(padding, window.innerWidth - btnRect.width - padding);
+                const maxY = Math.max(padding, window.innerHeight - btnRect.height - padding);
+
+                // Координаты кнопки «Да», чтобы убегающая кнопка не перекрывала ее
+                const yesRect = yesBtn.getBoundingClientRect();
+
+                let newX, newY;
+                let attempts = 0;
+
+                // Подбираем позицию подальше от текущего места и от кнопки «Да»
+                do {
+                    newX = padding + Math.random() * (maxX - padding);
+                    newY = padding + Math.random() * (maxY - padding);
+                    attempts++;
+
+                    const distFromCurrent = Math.hypot(newX - btnRect.left, newY - btnRect.top);
+                    const overlapsYes = !(
+                        newX + btnRect.width < yesRect.left - 15 ||
+                        newX > yesRect.right + 15 ||
+                        newY + btnRect.height < yesRect.top - 15 ||
+                        newY > yesRect.bottom + 15
+                    );
+
+                    // Если отошли достаточно далеко и не перекрыли кнопку "Да" — отлично!
+                    if (distFromCurrent > 90 && !overlapsYes) {
+                        break;
+                    }
+                } while (attempts < 25);
+
+                // Легкий случайный наклон для живости анимации
+                const randomRotate = (Math.random() - 0.5) * 16;
+
+                noBtn.style.left = `${newX}px`;
+                noBtn.style.top = `${newY}px`;
+                noBtn.style.transform = `rotate(${randomRotate}deg)`;
+            });
+        }
+
+        /**
+         * Запуск праздничного салюта (конфетти + сердечки)
+         */
+        function launchCelebrationConfetti() {
+            if (typeof confetti !== 'function') return;
+
+            const colors = ['#f43f5e', '#ec4899', '#fb7185', '#fda4af', '#fbbf24'];
+
+            // Первый мощный залп по центру
+            confetti({
+                particleCount: 90,
+                spread: 80,
+                origin: { y: 0.6 },
+                colors: colors
+            });
+
+            // Боковые залпы с небольшой задержкой
+            setTimeout(() => {
+                confetti({
+                    particleCount: 50,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0, y: 0.65 },
+                    colors: colors
+                });
+                confetti({
+                    particleCount: 50,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1, y: 0.65 },
+                    colors: colors
+                });
+            }, 250);
+        }
+
+        /**
+         * Обработка нажатия на кнопку «Да»
+         */
+        function handleYesClick() {
+            // Прячем убегающую кнопку «Нет», если она летает по экрану
+            noBtn.style.display = 'none';
+
+            // Переключаем экраны
+            questionScreen.classList.add('hidden');
+            successScreen.classList.remove('hidden');
+
+            // Запускаем салют!
+            launchCelebrationConfetti();
+        }
+
+        // --- НАЗНАЧЕНИЕ СОБЫТИЙ ---
+
+        // На ПК: убегаем при наведении мыши (mouseover / pointerenter)
+        noBtn.addEventListener('pointerenter', (e) => {
+            if (e.pointerType === 'mouse') {
+                moveNoButton(e);
+            }
+        });
+
+        // На телефонах и планшетах: убегаем при касании (touchstart) до срабатывания клика
+        noBtn.addEventListener('touchstart', (e) => {
+            moveNoButton(e);
+        }, { passive: false });
+
+        // Запасной обработчик на случай клика с клавиатуры или сверхбыстрого нажатия
+        noBtn.addEventListener('click', (e) => {
+            moveNoButton(e);
+        });
+
+        // Клик по кнопке «Да»
+        yesBtn.addEventListener('click', handleYesClick);
+
+        // Повторный салют на финальном экране
+        moreConfettiBtn.addEventListener('click', launchCelebrationConfetti);
+
+        // При изменении размера окна (например, поворот телефона) возвращаем убегающую кнопку в пределы экрана
+        window.addEventListener('resize', () => {
+            if (isDetached && noBtn.style.display !== 'none') {
+                const rect = noBtn.getBoundingClientRect();
+                const maxX = Math.max(16, window.innerWidth - rect.width - 16);
+                const maxY = Math.max(16, window.innerHeight - rect.height - 16);
+                if (rect.left > maxX) noBtn.style.left = `${maxX}px`;
+                if (rect.top > maxY) noBtn.style.top = `${maxY}px`;
+            }
+        });
+
+        // --- ЛОГИКА МОДАЛЬНОГО ОКНА НАСТРОЕК ---
+
+        settingsToggleBtn.addEventListener('click', () => {
+            copyToast.classList.add('hidden');
+            settingsModal.classList.remove('hidden');
+        });
+
+        closeSettingsBtn.addEventListener('click', () => {
+            settingsModal.classList.add('hidden');
+        });
+
+        // Закрытие при клике по фону модального окна
+        settingsModal.addEventListener('click', (e) => {
+            if (e.target === settingsModal) {
+                settingsModal.classList.add('hidden');
+            }
+        });
+
+        // Сохранение настроек
+        saveSettingsBtn.addEventListener('click', () => {
+            config.subtitle = document.getElementById('input-subtitle').value.trim() || DEFAULT_CONFIG.subtitle;
+            config.question = document.getElementById('input-question').value.trim() || DEFAULT_CONFIG.question;
+            config.successTitle = document.getElementById('input-success-title').value.trim() || DEFAULT_CONFIG.successTitle;
+            config.successMessage = document.getElementById('input-success-message').value.trim() || DEFAULT_CONFIG.successMessage;
+            config.couponTitle = document.getElementById('input-coupon-title').value.trim() || DEFAULT_CONFIG.couponTitle;
+
+            try {
+                localStorage.setItem('love_button_config', JSON.stringify(config));
+            } catch (e) {
+                console.warn('Не удалось сохранить в localStorage', e);
+            }
+
+            applyConfigToUI();
+            settingsModal.classList.add('hidden');
+        });
+
+        // Копирование ссылки с зашитыми параметрами текста
+        copyLinkBtn.addEventListener('click', () => {
+            const url = new URL(window.location.href.split('?')[0]);
+            url.searchParams.set('sub', document.getElementById('input-subtitle').value.trim() || DEFAULT_CONFIG.subtitle);
+            url.searchParams.set('q', document.getElementById('input-question').value.trim() || DEFAULT_CONFIG.question);
+            url.searchParams.set('st', document.getElementById('input-success-title').value.trim() || DEFAULT_CONFIG.successTitle);
+            url.searchParams.set('sm', document.getElementById('input-success-message').value.trim() || DEFAULT_CONFIG.successMessage);
+            url.searchParams.set('cp', document.getElementById('input-coupon-title').value.trim() || DEFAULT_CONFIG.couponTitle);
+
+            const shareUrl = url.toString();
+
+            // Надежное копирование в буфер обмена (работает даже внутри iframe)
+            const tempInput = document.createElement('input');
+            tempInput.value = shareUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                copyToast.classList.remove('hidden');
+            } catch (err) {
+                console.error('Ошибка копирования:', err);
+            }
+            document.body.removeChild(tempInput);
+        });
+
+        // Сброс к стандартным текстам
+        resetDemoBtn.addEventListener('click', () => {
+            config = { ...DEFAULT_CONFIG };
+            try {
+                localStorage.removeItem('love_button_config');
+            } catch (e) {}
+            applyConfigToUI();
+            copyToast.classList.add('hidden');
+        });
+
+        // Запуск при загрузке страницы
+        window.addEventListener('DOMContentLoaded', () => {
+            createFloatingHearts();
+            loadConfig();
+        });
+    </script>
+</body>
+</html>
